@@ -79,15 +79,17 @@ function parse(g){
       const p=pe>=0?N(g[pe][j]):null,a=at>=0?N(g[at][j]):null;
       if(p!==null)o.energias[n]={total:t,perdido:p,atual:a??t-p};else o.derivados[n]=t});
     if(pe>=0&&at>=0)g[pe].forEach((c,j)=>{const n=T(c);
-      if(j>1&&n&&N(c)===null)(o.defesa??={})[n]=N(g[at][j])??0});
+      if(j>1&&j<=16&&typeof c==="string"&&n&&N(c)===null&&!/^(TRUE|FALSE)$/i.test(n))(o.defesa??={})[n]=N(g[at][j])??0});
   }
+  const tcol=(hd)=>{const i=hd>=0?g[hd].findIndex(c=>S(c)==="TOTAL"):-1;return i>=0?i:3};
+  const hb=g.findIndex(r=>S(r[1])==="HABILIDADE"),cb=tcol(hb);
   o.combate={};
   ["CC","CD","ESQ","LM"].forEach(k=>{const i=g.findIndex(r=>S(r[1])===k);
-    if(i>=0){const v=g[i].slice(2).map(N).find(x=>x!==null);if(v!=null)o.combate[k]=v}});
+    if(i>=0){const v=N(g[i][cb]);if(v!==null)o.combate[k]=v}});
   const ps=rowOf("PERÍCIA"),d0=rowOf("DANOS"),d1=rowOf("MODIFICADORES DE DANO");
-  if(ps>=0){o.pericias={};for(let i=ps+1;i<(d0>ps?d0:g.length);i++){
+  if(ps>=0){const pc=tcol(ps);o.pericias={};o.sem_treino=[];for(let i=ps+1;i<(d0>ps?d0:g.length);i++){
     const n=T(g[i][1]).replace(/^\*+/,"");if(!n)continue;
-    const v=g[i].slice(2).map(N).find(x=>x!==null);if(v!=null)o.pericias[n]=v}}
+    const v=N(g[i][pc]);if(v!==null)o.pericias[n]=v;else o.sem_treino.push(n)}}
   if(d0>=0&&d1>d0){o.ataques=[];for(let i=d0+1;i<d1;i++){const r=g[i];
     if(!T(r[1])||S(r[1])==="TIPO")continue;
     const nome=r.slice(2).find(c=>typeof c==="string"&&T(c)&&T(c)!=="-"&&N(c)===null);
