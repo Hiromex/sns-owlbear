@@ -33,22 +33,16 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:.8rem;background:transp
 <div id="out"></div>
 <script>
 const $=s=>document.querySelector(s),out=$("#out");
-const S=v=>String(v??"").trim().toUpperCase();
+const S=v=>String(v??"").trim().toUpperCase(),T=v=>String(v??"").trim();
 const N=v=>{if(typeof v==="number")return v;const t=String(v??"").trim().replace(",",".");return /^-?\d+(\.\d+)?$/.test(t)?parseFloat(t):null};
 const idOf=u=>(u.match(/\/d\/([\w-]+)/)||[])[1];
-const gidOf=u=>(u.match(/[?&#]gid=(\d+)/)||[])[1]||"0";
 const RNG="A1:Z100";
+const gv=(id,tab,f)=>`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:${f}&headers=0&sheet=${encodeURIComponent(tab)}&range=${RNG}`;
 
 async function viaAPI(id,tab,key){
   const r=await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${id}/values/${encodeURIComponent(tab+"!"+RNG)}?valueRenderOption=UNFORMATTED_VALUE&key=${key}`);
   if(!r.ok)throw new Error("HTTP "+r.status);
   return (await r.json()).values||[];
-}
-async function viaGviz(id,tab){
-  const r=await fetch(`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:json&headers=0&sheet=${encodeURIComponent(tab)}&range=${RNG}`);
-  if(!r.ok)throw new Error("HTTP "+r.status);
-  const t=await r.text(),j=JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1));
-  return j.table.rows.map(x=>x.c.map(c=>c?(c.v??""):""));
 }
 function csv(t){const rows=[];let r=[],c="",q=false;
   for(let i=0;i<t.length;i++){const ch=t[i];
@@ -57,44 +51,62 @@ function csv(t){const rows=[];let r=[],c="",q=false;
     else if(ch=="\n"){r.push(c);rows.push(r);r=[];c=""}else if(ch!="\r")c+=ch}
   r.push(c);rows.push(r);return rows.map(x=>x.map(v=>N(v)??v));
 }
-async function viaCSV(id,gid){
-  const r=await fetch(`https://docs.google.com/spreadsheets/d/${id}/export?format=csv&gid=${gid}`);
-  if(!r.ok)throw new Error("HTTP "+r.status);
+async function gvizCSV(id,tab){
+  const r=await fetch(gv(id,tab,"csv"));if(!r.ok)throw new Error("HTTP "+r.status);
   return csv(await r.text());
 }
+async function gvizJSON(id,tab){
+  const r=await fetch(gv(id,tab,"json"));if(!r.ok)throw new Error("HTTP "+r.status);
+  const t=await r.text(),j=JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1));
+  return j.table.rows.map(x=>x.c.map(c=>c?(c.v??""):""));
+}
 
-/* Leitor por rótulos: acha os campos pelo texto, não pelo endereço da célula */
+/* Leitor por rótulos: acha os campos pelo texto, sem depender de linha/coluna fixas */
 function parse(g){
   const o={},rowOf=l=>g.findIndex(r=>r.some(c=>S(c)===l));
-  const below=l=>{for(let i=0;i<g.length;i++)for(let j=0;j<g[i].length;j++)if(S(g[i][j])===l)
-    for(let k=1;k<=3;k++){const v=N(g[i+k]?.[j]);if(v!==null)return v}return null};
   const st=rowOf("STATUS");
-  if(st>=0){o.atributos={};g[st].forEach((c,j)=>{const n=String(c).trim(),v=N(g[st+1]?.[j]);
-    if(n&&S(c)!=="STATUS"&&v!==null)o.atributos[n]=v})}
-  const en=rowOf("ENERGIAS");
-  if(en>=0){o.energias={};g[en].forEach((c,j)=>{const n=String(c).trim();if(!n||S(c)==="ENERGIAS")return;
-    const e={};for(let i=en+1;i<Math.min(en+9,g.length);i++){const l=S(g[i][1]);
-      if(["TOTAL","PERDIDO","ATUAL"].includes(l)){const v=N(g[i][j]);if(v!==null)e[l.toLowerCase()]=v}}
-    if(Object.keys(e).length)o.energias[n]=e})}
-  ["ABSORÇÃO","DUREZA"].forEach(l=>{const v=below(l);if(v!==null)(o.defesa??={})[l]=v});
+  if(st>=0){
+    const vr=g.findIndex((r,i)=>i>st&&S(r[1])==="VALOR"),pr=g.findIndex((r,i)=>i>st&&S(r[1])==="PRECISÃO");
+    o.atributos={};
+    g[st].forEach((c,j)=>{const n=T(c),v=N(g[vr]?.[j]);
+      if(n&&S(c)!=="STATUS"&&v!==null)o.atributos[n]={valor:v,precisao:N(g[pr]?.[j])}});
+  }
+  const en=rowOf("ENERGIAS"),to=rowOf("TOTAL"),pe=rowOf("PERDIDO"),at=rowOf("ATUAL");
+  if(en>=0&&to>=0){
+    o.energias={};o.derivados={};
+    g[en].forEach((c,j)=>{const n=T(c);if(!n||S(c)==="ENERGIAS")return;
+      const t=N(g[to][j]);if(t===null)return;
+      const p=pe>=0?N(g[pe][j]):null,a=at>=0?N(g[at][j]):null;
+      if(p!==null)o.energias[n]={total:t,perdido:p,atual:a??t-p};else o.derivados[n]=t});
+    if(pe>=0&&at>=0)g[pe].forEach((c,j)=>{const n=T(c);
+      if(j>1&&n&&N(c)===null)(o.defesa??={})[n]=N(g[at][j])??0});
+  }
   o.combate={};
   ["CC","CD","ESQ","LM"].forEach(k=>{const i=g.findIndex(r=>S(r[1])===k);
     if(i>=0){const v=g[i].slice(2).map(N).find(x=>x!==null);if(v!=null)o.combate[k]=v}});
-  const ps=rowOf("PERÍCIA");
-  if(ps>=0){o.pericias={};for(let i=ps+1;i<g.length&&String(g[i][1]??"").trim();i++){
-    const v=g[i].slice(2).map(N).find(x=>x!==null);if(v!=null)o.pericias[String(g[i][1]).trim()]=v}}
-  const d0=rowOf("DANOS"),d1=rowOf("MODIFICADORES DE DANO");
-  if(d0>=0&&d1>d0){o.ataques=[];for(let i=d0+1;i<d1;i++){const r=g[i];if(!String(r[1]??"").trim())continue;
-    const nome=r.slice(2).find(c=>typeof c==="string"&&c.trim()&&c.trim()!=="-"&&N(c)===null);
+  const ps=rowOf("PERÍCIA"),d0=rowOf("DANOS"),d1=rowOf("MODIFICADORES DE DANO");
+  if(ps>=0){o.pericias={};for(let i=ps+1;i<(d0>ps?d0:g.length);i++){
+    const n=T(g[i][1]).replace(/^\*+/,"");if(!n)continue;
+    const v=g[i].slice(2).map(N).find(x=>x!==null);if(v!=null)o.pericias[n]=v}}
+  if(d0>=0&&d1>d0){o.ataques=[];for(let i=d0+1;i<d1;i++){const r=g[i];
+    if(!T(r[1])||S(r[1])==="TIPO")continue;
+    const nome=r.slice(2).find(c=>typeof c==="string"&&T(c)&&T(c)!=="-"&&N(c)===null);
     const nums=r.slice(2).map(N).filter(x=>x!==null);
-    if(nome&&nums.length>=4)o.ataques.push({nome:nome.trim(),graus:nums.slice(-4)})}}
+    if(nome&&nums.length>=4)o.ataques.push({nome:T(nome),graus:nums.slice(-4)})}}
   return o;
 }
+function falta(p){const f=[];
+  ["FORÇA","DESTREZA","AGILIDADE","PERCEPÇÃO","INTELIGÊNCIA","VIGOR","ESPÍRITO"].forEach(k=>{if(!p.atributos?.[k])f.push(k)});
+  ["VITALIDADE","CHAKRA"].forEach(k=>{if(!p.energias?.[k])f.push(k)});
+  ["CC","CD","ESQ","LM"].forEach(k=>{if(p.combate?.[k]==null)f.push(k)});
+  if(!p.ataques?.length)f.push("ataques");return f}
 
-function add(nome,ok,msg,extra){
+function add(nome,ok,msg,extra,raw){
   const d=document.createElement("div");d.className="r";
   d.innerHTML=`<strong>${nome}</strong>: <span class="${ok?"ok":"er"}">${ok?"funcionou":"falhou"}</span> <span style="color:var(--mut)">${msg}</span>`;
   if(extra){const p=document.createElement("pre");p.textContent=extra;d.append(p)}
+  if(raw){const e=document.createElement("details");e.innerHTML="<summary>Dados brutos (para diagnóstico)</summary>";
+    const p=document.createElement("pre");p.textContent=raw;e.append(p);d.append(e)}
   out.append(d);
 }
 $("#go").onclick=async()=>{
@@ -104,14 +116,14 @@ $("#go").onclick=async()=>{
   const b=$("#go");b.disabled=true;
   const tests=[];
   if(key)tests.push(["Chave de API",()=>viaAPI(id,tab,key)]);
-  tests.push(["Sem chave (gviz)",()=>viaGviz(id,tab)],["Exportar CSV",()=>viaCSV(id,gidOf(u))]);
+  tests.push(["Sem chave (CSV)",()=>gvizCSV(id,tab)],["Sem chave (JSON)",()=>gvizJSON(id,tab)]);
   let shown=false;
   for(const[n,f]of tests){
     const t0=performance.now();
     try{
-      const g=await f(),ms=Math.round(performance.now()-t0),p=parse(g);
-      const campos=Object.keys(p).length;
-      add(n,true,`${g.length} linhas em ${ms} ms; ${campos} blocos reconhecidos.`,shown?"":JSON.stringify(p,null,1));
+      const g=await f(),ms=Math.round(performance.now()-t0),p=parse(g),m=falta(p);
+      const raw=shown?"":g.map((r,i)=>(i+1)+": "+r.map(c=>T(c).slice(0,14)).join("|")).join("\n");
+      add(n,true,`${g.length} linhas em ${ms} ms. ${m.length?"Não achei: "+m.join(", ")+".":"Todos os campos essenciais foram achados."}`,shown?"":JSON.stringify(p,null,1),raw);
       shown=true;
     }catch(e){add(n,false,e.message==="Failed to fetch"?"bloqueado pelo navegador (CORS) ou sem acesso.":e.message)}
   }
