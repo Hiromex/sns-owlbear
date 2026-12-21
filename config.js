@@ -1,0 +1,1 @@
+window.SNS_KEY = "AIzaSyD5q-hPvLnV84N4iRgEZpRSX8xJrN1P9u4";

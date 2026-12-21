@@ -1,0 +1,13 @@
+{
+  "name": "Shinobi no Sho",
+  "version": "0.1.0",
+  "manifest_version": 1,
+  "description": "Importa a ficha do Google Sheets, rola 2d8 com graus de dano e controla Vitalidade e Chakra.",
+  "action": {
+    "title": "Shinobi no Sho",
+    "icon": "https://hiromex.github.io/sns-owlbear/icon.svg",
+    "popover": "https://hiromex.github.io/sns-owlbear/index.html",
+    "width": 380,
+    "height": 640
+  }
+}
