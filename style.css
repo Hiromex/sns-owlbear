@@ -36,3 +36,15 @@ li.c{border-left:3px solid var(--ok);padding-left:6px}li.f{border-left:3px solid
 body.dado{background:transparent}
 .pill{text-align:center;font-weight:700;padding:3px 10px;border-radius:12px;background:var(--bg);border:1px solid var(--ln);width:max-content;margin:0 auto}
 .pill.c{border-color:var(--ok);color:var(--ok)}.pill.f{border-color:var(--er);color:var(--er)}
+.sec{margin-top:4px}
+.sec h4{color:color-mix(in srgb,var(--sc,var(--mut)) 70%,var(--fg))}
+.sec .r,.sec .at select,.sec .row button,.sec .row input{border-color:color-mix(in srgb,var(--sc) 50%,transparent)}
+.sec .r{background:color-mix(in srgb,var(--sc) 10%,transparent);color:color-mix(in srgb,var(--sc) 55%,var(--fg))}
+.sec .r b{color:inherit}
+.s-hab{--sc:#60a5fa}.s-atq{--sc:#fb923c}.s-atr{--sc:#4ade80}.s-per{--sc:#22d3ee}.s-dad{--sc:#f472b6}.s-id{--sc:#9aa0b8}.s-at{--sc:#fbbf24}.s-der{--sc:#2dd4bf}.s-mod{--sc:#f59e0b}.s-ativ{--sc:#a78bfa}.s-en{--sc:#9aa0b8}
+html[data-cores=off] .sec,html[data-cores=off] .enb{--sc:var(--mut)}
+.enb{border-left:3px solid var(--sc);padding-left:8px;margin:6px 0}
+.enb .nm{color:color-mix(in srgb,var(--sc) 65%,var(--fg));font-weight:600}
+input[type=color]{width:36px;height:32px;padding:2px}
+.pill.big{font-size:1.1rem;padding:8px 14px}
+.inl{display:block;font-size:.75rem;color:var(--mut);margin:6px 0}.inl select{width:100%;margin-top:2px}
