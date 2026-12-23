@@ -48,3 +48,14 @@ html[data-cores=off] .sec,html[data-cores=off] .enb{--sc:var(--mut)}
 input[type=color]{width:36px;height:32px;padding:2px}
 .pill.big{font-size:1.1rem;padding:8px 14px}
 .inl{display:block;font-size:.75rem;color:var(--mut);margin:6px 0}.inl select{width:100%;margin-top:2px}
+.s-cmb{--sc:#f87171}
+.crit{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}.crit label{display:flex;gap:4px;align-items:center}
+.ir{display:grid;grid-template-columns:16px 1fr 60px auto auto;align-items:center;gap:4px;padding:4px 0;border-bottom:1px solid var(--ln)}
+.ir.cur{background:color-mix(in srgb,var(--ac) 16%,transparent)}.ir b{overflow-wrap:anywhere}.in{width:60px}
+.ir .mb{grid-column:2/-1;height:5px;background:var(--ln);border-radius:3px;overflow:hidden}.mb i{display:block;height:100%;background:#4ade80}
+@media(max-width:600px){
+body{padding:8px;font-size:15px}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);padding:6px 0;margin:6px 0}
+button,select,input{min-height:40px}input,select,textarea{font-size:16px}
+.g{grid-template-columns:repeat(2,1fr)}
+}
