@@ -1,6 +1,6 @@
 {
   "name": "Shinobi no Sho",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "manifest_version": 1,
   "description": "Fichas do Google Sheets, rolagens 2d8, Vitalidade e Chakra, log fixo e Descanso longo.",
   "action": {
