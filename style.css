@@ -50,7 +50,7 @@ input[type=color]{width:36px;height:32px;padding:2px}
 .inl{display:block;font-size:.75rem;color:var(--mut);margin:6px 0}.inl select{width:100%;margin-top:2px}
 .s-cmb{--sc:#f87171}
 .crit{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}.crit label{display:flex;gap:4px;align-items:center}
-.ir{display:grid;grid-template-columns:16px 1fr 60px auto auto;align-items:center;gap:4px;padding:4px 0;border-bottom:1px solid var(--ln)}
+.ir{display:grid;grid-template-columns:16px 1fr 60px auto auto auto;align-items:center;gap:4px;padding:4px 0;border-bottom:1px solid var(--ln)}
 .ir.cur{background:color-mix(in srgb,var(--ac) 16%,transparent)}.ir b{overflow-wrap:anywhere}.in{width:60px}
 .ir .mb{grid-column:2/-1;height:5px;background:var(--ln);border-radius:3px;overflow:hidden}.mb i{display:block;height:100%;background:#4ade80}
 @media(max-width:600px){
@@ -61,4 +61,6 @@ button,select,input{min-height:40px}input,select,textarea{font-size:16px}
 }
 body.cmp{padding:6px;font-size:13px}
 body.cmp button,body.cmp input,body.cmp select{min-height:0;padding:2px 6px;font-size:13px}
-body.cmp .top{margin-bottom:4px}body.cmp .ir{grid-template-columns:14px 1fr 46px auto auto;padding:2px 0}body.cmp .in{width:46px}
+body.cmp .top{margin-bottom:4px}body.cmp .ir{grid-template-columns:14px 1fr 46px auto auto auto;padding:2px 0}body.cmp .in{width:46px}
+.ir.hid{opacity:.55}.crit small{flex-basis:100%}
+details{margin:3px 0}summary{cursor:pointer}details small{display:block;margin:2px 0 4px 12px}
