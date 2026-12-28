@@ -64,3 +64,5 @@ body.cmp button,body.cmp input,body.cmp select{min-height:0;padding:2px 6px;font
 body.cmp .top{margin-bottom:4px}body.cmp .ir{grid-template-columns:14px 1fr 46px auto auto auto;padding:2px 0}body.cmp .in{width:46px}
 .ir.hid{opacity:.55}.crit small{flex-basis:100%}
 details{margin:3px 0}summary{cursor:pointer}details small{display:block;margin:2px 0 4px 12px}
+.tg{font-size:.7rem;margin-right:3px;opacity:.95}.tg.zero{color:var(--er);font-weight:700}
+.tgc{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px;font-size:.75rem}.tgc button{padding:0 5px;min-height:0;font-size:.7rem}
